@@ -126,9 +126,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
 
-    // DataStore for preferences
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
-
     // WorkManager for background sync
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
