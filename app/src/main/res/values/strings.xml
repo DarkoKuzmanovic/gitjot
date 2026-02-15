@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GitJot</string>
+    
+    <!-- Auth -->
+    <string name="login_with_github">Login with GitHub</string>
+    <string name="logout">Logout</string>
+    <string name="auth_error">Authentication failed. Please try again.</string>
+    
+    <!-- Repositories -->
+    <string name="repositories">Repositories</string>
+    <string name="search_repositories">Search repositories</string>
+    <string name="no_repositories">No repositories found</string>
+    <string name="refresh">Refresh</string>
+    <string name="favorites">Favorites</string>
+    
+    <!-- Todos -->
+    <string name="todos">Todos</string>
+    <string name="add_todo">Add Todo</string>
+    <string name="edit_todo">Edit Todo</string>
+    <string name="delete_todo">Delete Todo</string>
+    <string name="todo_content">What needs to be done?</string>
+    <string name="category">Category</string>
+    <string name="priority">Priority</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    
+    <!-- Categories -->
+    <string name="category_feature">Feature</string>
+    <string name="category_bug">Bug</string>
+    <string name="category_refactor">Refactor</string>
+    <string name="category_docs">Docs</string>
+    <string name="category_idea">Idea</string>
+    <string name="category_other">Other</string>
+    
+    <!-- Priorities -->
+    <string name="priority_high">High</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_low">Low</string>
+    
+    <!-- Sync -->
+    <string name="sync">Sync</string>
+    <string name="syncing">Syncing…</string>
+    <string name="sync_success">Synced successfully</string>
+    <string name="sync_failed">Sync failed</string>
+    <string name="sync_conflict">Conflict detected</string>
+    <string name="pending_changes">%d pending change(s)</string>
+    <string name="commit_message">Commit Message</string>
+    <string name="commit">Commit</string>
+    
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="todo_file_path">Todo File Path</string>
+    <string name="default_category">Default Category</string>
+    <string name="default_priority">Default Priority</string>
+    
+    <!-- Errors -->
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="error_unknown">An unexpected error occurred.</string>
+    <string name="error_rate_limit">Rate limit exceeded. Please try again later.</string>
+    
+    <!-- Empty states -->
+    <string name="no_todos">No todos yet. Tap + to add one.</string>
+    <string name="all_synced">All todos synced!</string>
+</resources>
