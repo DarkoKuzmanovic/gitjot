@@ -1,67 +1,134 @@
 package com.gitjot.util
 
 import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import android.content.SharedPreferences
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth_prefs")
-
+/**
+ * Manages authentication tokens and user preferences securely using EncryptedSharedPreferences.
+ *
+ * Note: Migrating from DataStore to EncryptedSharedPreferences will cause existing users
+ * to be logged out as the storage location changes. This is a security improvement.
+ */
 class TokenManager(private val context: Context) {
     
     companion object {
-        private val TOKEN_KEY = stringPreferencesKey("github_token")
-        private val USER_ID_KEY = stringPreferencesKey("user_id")
-        private val ONBOARDING_COMPLETE_KEY = booleanPreferencesKey("onboarding_complete")
+        private const val PREFS_NAME = "secure_auth_prefs"
+        private const val TOKEN_KEY = "github_token"
+        private const val USER_ID_KEY = "user_id"
+        private const val ONBOARDING_COMPLETE_KEY = "onboarding_complete"
+    }
+
+    // Lazy initialization prevents immediate crash on startup if Keystore is unavailable
+    private val masterKey: MasterKey by lazy {
+        MasterKey.Builder(context)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+    }
+
+    private val sharedPreferences: SharedPreferences by lazy {
+        try {
+            EncryptedSharedPreferences.create(
+                context,
+                PREFS_NAME,
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        } catch (e: Exception) {
+            // Propagate exception with context so it can be debugged,
+            // but wrapped to indicate it's a crypto/storage init failure.
+            throw IllegalStateException("Failed to initialize encrypted storage", e)
+        }
     }
     
     suspend fun saveToken(token: String) {
-        context.dataStore.edit { preferences ->
-            preferences[TOKEN_KEY] = token
+        withContext(Dispatchers.IO) {
+            // Use commit() for synchronous write to ensure data is persisted and encrypted before returning
+            sharedPreferences.edit().putString(TOKEN_KEY, token).commit()
         }
     }
     
     suspend fun saveUserId(userId: String) {
-        context.dataStore.edit { preferences ->
-            preferences[USER_ID_KEY] = userId
+        withContext(Dispatchers.IO) {
+            sharedPreferences.edit().putString(USER_ID_KEY, userId).commit()
         }
     }
     
-    fun getTokenFlow(): Flow<String?> {
-        return context.dataStore.data.map { preferences ->
-            preferences[TOKEN_KEY]
+    fun getTokenFlow(): Flow<String?> = callbackFlow {
+        val prefs = try {
+            sharedPreferences
+        } catch (e: Exception) {
+            // If we can't get prefs, we can't emit anything. Close the flow with error.
+            close(e)
+            return@callbackFlow
         }
-    }
 
-    fun getOnboardingCompleteFlow(): Flow<Boolean> {
-        return context.dataStore.data.map { preferences ->
-            preferences[ONBOARDING_COMPLETE_KEY] ?: false
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+            if (key == TOKEN_KEY) {
+                trySend(p.getString(TOKEN_KEY, null))
+            }
         }
-    }
+
+        // Emit initial value
+        trySend(prefs.getString(TOKEN_KEY, null))
+
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.flowOn(Dispatchers.IO)
+
+    fun getOnboardingCompleteFlow(): Flow<Boolean> = callbackFlow {
+        val prefs = try {
+            sharedPreferences
+        } catch (e: Exception) {
+            close(e)
+            return@callbackFlow
+        }
+
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+            if (key == ONBOARDING_COMPLETE_KEY) {
+                trySend(p.getBoolean(ONBOARDING_COMPLETE_KEY, false))
+            }
+        }
+
+        // Emit initial value
+        trySend(prefs.getBoolean(ONBOARDING_COMPLETE_KEY, false))
+
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.flowOn(Dispatchers.IO)
 
     suspend fun setOnboardingComplete(isComplete: Boolean) {
-        context.dataStore.edit { preferences ->
-            preferences[ONBOARDING_COMPLETE_KEY] = isComplete
+        withContext(Dispatchers.IO) {
+            sharedPreferences.edit().putBoolean(ONBOARDING_COMPLETE_KEY, isComplete).commit()
         }
     }
     
     fun getToken(): String? {
-        return runBlocking {
-            context.dataStore.data.first()[TOKEN_KEY]
+        return try {
+            sharedPreferences.getString(TOKEN_KEY, null)
+        } catch (e: Exception) {
+            null
         }
     }
     
     suspend fun clearToken() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(TOKEN_KEY)
-            preferences.remove(USER_ID_KEY)
+        withContext(Dispatchers.IO) {
+            try {
+                sharedPreferences.edit()
+                    .remove(TOKEN_KEY)
+                    .remove(USER_ID_KEY)
+                    .commit()
+            } catch (e: Exception) {
+                // Ignore clean-up errors
+            }
         }
     }
 }
