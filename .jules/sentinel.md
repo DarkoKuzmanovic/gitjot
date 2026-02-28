@@ -1,0 +1,4 @@
+## 2024-05-24 - [Fix EncryptedSharedPreferences Backup Crash]
+**Vulnerability:** The `secure_auth_prefs.xml` file, which contains `EncryptedSharedPreferences` for `TokenManager`, was not excluded from Android backups (`backup_rules.xml` and `data_extraction_rules.xml`).
+**Learning:** `EncryptedSharedPreferences` uses the Android Keystore system. If the preferences file is backed up and restored to a new device (or even the same device after a factory reset), the Keystore key used to decrypt it is lost. The application will crash on startup or when attempting to read the token because it cannot decrypt the restored file.
+**Prevention:** Always explicitly exclude any files created by `EncryptedSharedPreferences` in both `backup_rules.xml` (for Android 11 and below) and `data_extraction_rules.xml` (for Android 12+) to prevent them from participating in cloud backups. A unit test should enforce this exclusion.
