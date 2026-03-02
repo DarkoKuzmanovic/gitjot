@@ -231,6 +231,10 @@ class LoginViewModel @Inject constructor(
     }
 
     fun mockLogin() {
+        if (!BuildConfig.DEBUG) {
+            _loginState.value = LoginState.Error("Mock login is not available in production")
+            return
+        }
         viewModelScope.launch {
             _loginState.value = LoginState.Loading
             try {
