@@ -1,0 +1,4 @@
+## 2025-03-05 - [Conditional Exclusion of Development Backdoors]
+**Vulnerability:** A mock login function (`mockLogin()`) used for development and its corresponding UI button were available in production builds. This creates a critical backdoor allowing unauthorized access to the application by bypassing the real GitHub OAuth flow.
+**Learning:** Development tools and mock authentication mechanisms must be strictly separated from production code. In an Android context, relying solely on hiding UI elements is insufficient; the underlying logic must also be secured.
+**Prevention:** Always wrap development-only features and mock authentication mechanisms in `if (BuildConfig.DEBUG)` checks, both at the UI level and within the business logic (ViewModels/Controllers), to guarantee they are entirely excluded or rendered inoperable in release builds.
