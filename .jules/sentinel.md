@@ -1,0 +1,4 @@
+## 2024-03-10 - [EncryptedSharedPreferences Backup Crash]
+**Vulnerability:** Apps using `EncryptedSharedPreferences` experience crashes on restore to new devices when the encrypted preferences files are included in backups, because Keystore keys are not backed up.
+**Learning:** Device-specific Keystore keys are uniquely bound to the device and cannot be backed up or transferred. If an encrypted file is transferred without its key, attempting to read or write to it will throw a `SecurityException`, crashing the app.
+**Prevention:** Explicitly exclude the filename used by `EncryptedSharedPreferences` (e.g., `secure_auth_prefs.xml`) from both `backup_rules.xml` and `data_extraction_rules.xml` in Android app configurations.
