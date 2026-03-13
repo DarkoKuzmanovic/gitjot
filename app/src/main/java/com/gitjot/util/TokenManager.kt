@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 class TokenManager(private val context: Context) {
     
     companion object {
-        private const val PREFS_NAME = "secure_auth_prefs"
+        const val PREFS_NAME = "secure_auth_prefs"
         private const val TOKEN_KEY = "github_token"
         private const val USER_ID_KEY = "user_id"
         private const val ONBOARDING_COMPLETE_KEY = "onboarding_complete"
