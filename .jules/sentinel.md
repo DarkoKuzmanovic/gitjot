@@ -1,0 +1,4 @@
+## 2024-05-24 - [Missing Backup Exclusion for Encrypted Preferences]
+**Vulnerability:** The EncryptedSharedPreferences file `secure_auth_prefs.xml` containing authentication tokens was not excluded from Android backups (in `backup_rules.xml` and `data_extraction_rules.xml`).
+**Learning:** While Android backups are generally encrypted in transit and at rest on Google's servers, restoring an EncryptedSharedPreferences file on a new device will lead to an unrecoverable crash because the Keystore key used to encrypt the file is not backed up and restored. This leaves the app in an unusable state until the user clears app data. Exposing tokens to cloud backups also increases the attack surface.
+**Prevention:** Whenever migrating to or creating a new EncryptedSharedPreferences file, always ensure it is explicitly excluded in both `backup_rules.xml` and `data_extraction_rules.xml`.
