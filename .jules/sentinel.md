@@ -1,0 +1,5 @@
+
+## 2024-05-24 - [CRITICAL] Fix EncryptedSharedPreferences backup vulnerability
+**Vulnerability:** The application was improperly configured to back up the new `secure_auth_prefs.xml` file which uses EncryptedSharedPreferences, because the `backup_rules.xml` and `data_extraction_rules.xml` still excluded the old `auth_prefs.xml`. Because the underlying Android Keystore keys used to decrypt the data are not backed up across device migrations, restoring the encrypted file to a new device without the key causes the app to crash upon initialization.
+**Learning:** Whenever migrating sensitive storage to `EncryptedSharedPreferences`, the corresponding backup exclusion rules must be updated to reference the new filename to prevent application crashes on device restore due to missing decryption keys.
+**Prevention:** Ensured `TokenManager.PREFS_NAME` + `".xml"` is explicitly excluded in `backup_rules.xml` and `data_extraction_rules.xml`. Added `SecurityConfigurationTest` unit test to enforce this check in the CI pipeline automatically.
