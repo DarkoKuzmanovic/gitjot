@@ -1,0 +1,4 @@
+## 2024-05-14 - [EncryptedSharedPreferences and Android Backups]
+**Vulnerability:** The EncryptedSharedPreferences file (`secure_auth_prefs.xml`) was not correctly excluded from Android backups (`backup_rules.xml` and `data_extraction_rules.xml`).
+**Learning:** If an EncryptedSharedPreferences file is backed up and restored to a new device (or after an app uninstall), it will crash the app with a `SecurityException` because the associated Keystore MasterKey is *not* backed up by Android. The system will attempt to decrypt the preferences but fail, making the app permanently unusable until app data is manually cleared.
+**Prevention:** When migrating to or implementing `EncryptedSharedPreferences`, ALWAYS ensure its filename is explicitly excluded in both `backup_rules.xml` (for Android 11 and lower) and `data_extraction_rules.xml` (for Android 12+).
