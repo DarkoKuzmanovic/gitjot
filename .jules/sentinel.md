@@ -1,0 +1,4 @@
+## 2026-03-26 - Critical Security Configuration Leak
+**Vulnerability:** The application was previously excluding `auth_prefs.xml` from Android backup rules and data extraction rules instead of `secure_auth_prefs.xml`, exposing encrypted shared preferences to being uploaded to cloud backups. This could lead to a fatal SecurityException crash on device restore when keystore keys are missing and tokens are inappropriately restored.
+**Learning:** Migrating from standard DataStore to EncryptedSharedPreferences requires updating the `PREFS_NAME` across both Android auto-backup rules and data extraction rules to prevent leaking sensitive stored tokens to cloud backups and crashing users on restore.
+**Prevention:** Always write an automated test to enforce that `PREFS_NAME` from TokenManager is explicitly listed in `backup_rules.xml` and `data_extraction_rules.xml`.
