@@ -232,6 +232,10 @@ class LoginViewModel @Inject constructor(
 
     fun mockLogin() {
         viewModelScope.launch {
+            if (!BuildConfig.DEBUG) {
+                _loginState.value = LoginState.Error("Mock login is disabled in production")
+                return@launch
+            }
             _loginState.value = LoginState.Loading
             try {
                 val mockToken = "ghp_mock_token_for_development"
