@@ -1,0 +1,4 @@
+## 2025-02-14 - EncryptedSharedPreferences Android Backup Crash
+**Vulnerability:** A missing Android backup exclusion rule for `secure_auth_prefs.xml` could result in a fatal `SecurityException` during an app restore because `EncryptedSharedPreferences` relies on keystore keys that are not backed up.
+**Learning:** When migrating standard `SharedPreferences` to `EncryptedSharedPreferences` or implementing an initial secure file, always explicitly add an `<exclude>` tag for the new preference file in `backup_rules.xml` and `data_extraction_rules.xml`.
+**Prevention:** Implement unit tests (like `SecurityConfigurationTest.kt`) that assert the newly named preferences file is strictly excluded in Android's backup files, and enforce a clean removal of legacy unencrypted names like `"\"auth_prefs.xml\""`.
