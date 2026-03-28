@@ -1,0 +1,4 @@
+## 2024-03-28 - [Secure Auth Prefs Missing Backup Exclusion]
+**Vulnerability:** The project migrated from `DataStore` to `EncryptedSharedPreferences` for token storage, but `backup_rules.xml` and `data_extraction_rules.xml` were still excluding the old `auth_prefs.xml` instead of the new `secure_auth_prefs.xml`. This causes a fatal `SecurityException` upon app restore because the `EncryptedSharedPreferences` file is backed up but the Android Keystore master key required to decrypt it is not, meaning the app crashes immediately when trying to access user credentials after restore.
+**Learning:** Whenever changing the filename of securely encrypted shared preferences, backup configurations must be audited and updated simultaneously.
+**Prevention:** Wrote `SecurityConfigurationTest.kt` to enforce that `TokenManager.PREFS_NAME` exactly matches the string excluded in `backup_rules.xml` and `data_extraction_rules.xml`.
