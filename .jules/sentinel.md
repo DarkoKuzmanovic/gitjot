@@ -1,0 +1,4 @@
+## 2024-05-18 - [EncryptedSharedPreferences Backup Exposure]
+**Vulnerability:** EncryptedSharedPreferences file `secure_auth_prefs.xml` was not excluded from Android backups because the configuration referenced a legacy file `auth_prefs.xml`. This could lead to a crash upon restore due to missing Keystore keys, or potentially expose sensitive tokens if the backup was compromised.
+**Learning:** When migrating preferences storage names or files, Android backup rules and data extraction rules must be updated simultaneously to reflect the new filename.
+**Prevention:** Added a unit test (`SecurityConfigurationTest.kt`) to programmatically verify that the backup rules explicitly exclude `TokenManager.PREFS_NAME + ".xml"`.
