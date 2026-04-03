@@ -1,0 +1,4 @@
+## 2024-04-03 - [EncryptedSharedPreferences Backup Exclusion]
+**Vulnerability:** Fatal `SecurityException` upon device restore. `EncryptedSharedPreferences` encrypts data using a MasterKey from the Android Keystore. However, Android backups by default may back up the preferences XML file but NOT the hardware-backed Keystore keys. If an app restores the backed-up preferences on a new device or reinstall without the corresponding Keystore key, it will crash when trying to read the preferences.
+**Learning:** `EncryptedSharedPreferences` files *must* be explicitly excluded from Android Auto Backup rules. Furthermore, the library appends `.xml` to the underlying storage file name, so the exclusion rule must target `PREFS_NAME.xml`.
+**Prevention:** Always define explicit backup exclusion rules in `backup_rules.xml` and `data_extraction_rules.xml` matching the `PREFS_NAME + ".xml"` and enforce this check via an automated unit test.
