@@ -1,0 +1,4 @@
+## 2024-05-18 - Fix EncryptedSharedPreferences Backup Exclusion
+**Vulnerability:** EncryptedSharedPreferences file (`secure_auth_prefs.xml`) was not excluded from Android backups, potentially leading to fatal `SecurityException` upon restore on a new device due to missing Keystore keys. The configuration incorrectly referenced a legacy `auth_prefs.xml` file.
+**Learning:** When migrating to EncryptedSharedPreferences, the underlying XML filename changes (in this case, an `.xml` extension is appended to the preference name) and must be explicitly excluded in `backup_rules.xml` and `data_extraction_rules.xml`. Keystore-backed keys cannot be transferred across devices.
+**Prevention:** Ensure the correct filename is used in backup rules and implement automated tests to verify that the EncryptedSharedPreferences file is excluded from backups.
