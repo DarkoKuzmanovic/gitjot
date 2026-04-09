@@ -1,0 +1,4 @@
+## 2026-04-09 - Remove development backdoor exposing mock auth in production
+**Vulnerability:** A hardcoded mock authentication token and a development mock login button were present in the production build. This is a critical security risk because it could allow unauthorized users to bypass authentication in the production application.
+**Learning:** Development tools and backdoors (such as mock logins) must be conditionally excluded from production builds. Relying solely on the absence of the "Mock Login" button in the UI is insufficient; the business logic must also enforce the exclusion.
+**Prevention:** Always wrap development-only features with `BuildConfig.DEBUG` checks in both the UI and ViewModels/controllers. Furthermore, avoid hardcoding mock tokens directly in source code; use `buildConfigField` in the `debug` build type and set it to `null` in the `defaultConfig` to ensure it is absent in production.
