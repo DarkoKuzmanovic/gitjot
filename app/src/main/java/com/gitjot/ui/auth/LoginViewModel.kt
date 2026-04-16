@@ -231,10 +231,12 @@ class LoginViewModel @Inject constructor(
     }
 
     fun mockLogin() {
+        if (!BuildConfig.DEBUG) return
+
         viewModelScope.launch {
             _loginState.value = LoginState.Loading
             try {
-                val mockToken = "ghp_mock_token_for_development"
+                val mockToken = BuildConfig.MOCK_TOKEN ?: return@launch
                 tokenManager.saveToken(mockToken)
 
                 val mockUser = UserEntity(
