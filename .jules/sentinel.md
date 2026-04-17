@@ -1,0 +1,4 @@
+## 2025-02-18 - EncryptedSharedPreferences Backup Vulnerability
+**Vulnerability:** `secure_auth_prefs.xml` (containing encrypted auth tokens via `EncryptedSharedPreferences`) was being included in Android cloud and data extraction backups because the backup rules only excluded the legacy `auth_prefs.xml`.
+**Learning:** `EncryptedSharedPreferences` creates a file using the provided preference name with `.xml` appended. When these files are restored on a new device or after an uninstall, the Android Keystore master key used to encrypt them is missing, causing a fatal `SecurityException` and app crash upon trying to read the restored file.
+**Prevention:** Always explicitly exclude the exact XML filename used by `EncryptedSharedPreferences` in `backup_rules.xml` and `data_extraction_rules.xml`. Use a unit test (like `SecurityConfigurationTest`) to programmatically verify that the correct filenames are excluded to prevent this regression.
