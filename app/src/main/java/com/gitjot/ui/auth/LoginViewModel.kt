@@ -231,6 +231,7 @@ class LoginViewModel @Inject constructor(
     }
 
     fun mockLogin() {
+        if (!BuildConfig.DEBUG) return
         viewModelScope.launch {
             _loginState.value = LoginState.Loading
             try {
