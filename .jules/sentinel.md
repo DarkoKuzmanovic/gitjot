@@ -1,0 +1,4 @@
+## 2026-04-28 - Development Backdoor Exposure in Production
+**Vulnerability:** A `mockLogin()` authentication bypass backdoor was exposed in the production build. The development-only logic and its corresponding UI trigger button lacked conditional compilation checks (`BuildConfig.DEBUG`), making it accessible in Release builds.
+**Learning:** Development aids or mock authentication mechanisms must be strictly enclosed within `BuildConfig.DEBUG` conditional checks at both the business logic (ViewModel) and presentation (Compose UI) layers to ensure they are excluded from production artifacts.
+**Prevention:** Implement architectural reviews for any mock or development endpoints and rigorously enforce `if (BuildConfig.DEBUG)` wrappers or split development logic into debug-specific source sets before finalizing the code.
