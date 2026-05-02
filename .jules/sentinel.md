@@ -1,0 +1,4 @@
+## 2025-05-02 - Backup Vulnerability with EncryptedSharedPreferences
+**Vulnerability:** Android backups could potentially extract application data including EncryptedSharedPreferences because `android:allowBackup="true"` and the backup exclusion rules pointed to an incorrect filename.
+**Learning:** `EncryptedSharedPreferences` implicitly appends `.xml` to the file name provided during creation. Also, any backup exclusions must use this combined filename (e.g. `secure_auth_prefs.xml`), and `android:allowBackup` should be explicitly disabled (`false`) to prevent data extraction vectors like ADB.
+**Prevention:** Wrote a `SecurityConfigurationTest` to systematically enforce that `android:allowBackup="false"` and that the exact preference name `.xml` is found in the backup and data extraction rules.
