@@ -39,6 +39,9 @@ android {
         // GitHub OAuth configuration
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "ENABLE_GITHUB_DEVICE_FLOW", enableGitHubDeviceFlow.toString())
+
+        // Mock authentication configuration (disabled by default)
+        buildConfigField("String", "MOCK_TOKEN", "null")
     }
 
     buildTypes {
@@ -51,6 +54,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            buildConfigField("String", "MOCK_TOKEN", "\"ghp_mock_token_for_development\"")
         }
     }
 
