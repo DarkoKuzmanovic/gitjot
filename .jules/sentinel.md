@@ -1,0 +1,4 @@
+## 2026-02-14 - Fix Android Backup Vulnerability
+**Vulnerability:** The app allowed adb and cloud backups (`android:allowBackup="true"`), which exposed sensitive EncryptedSharedPreferences data (including authentication tokens) because the SharedPreferences file exclusion was misconfigured (using `"auth_prefs.xml"` instead of `"secure_auth_prefs.xml"`).
+**Learning:** `EncryptedSharedPreferences` automatically appends a `.xml` extension when storing preferences. Also, disabling backups is explicitly needed to prevent tokens from being extracted via ADB without root.
+**Prevention:** Explicitly enforce `android:allowBackup="false"` in `AndroidManifest.xml` and always exclude the exact preference file name used by `EncryptedSharedPreferences`. A unit test was created using Java Reflection to strictly enforce these rules automatically.
