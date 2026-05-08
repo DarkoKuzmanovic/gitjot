@@ -132,14 +132,16 @@ fun LoginScreen(
             }
             
             // Mock Login Button (for development)
-            OutlinedButton(
-                onClick = { viewModel.mockLogin() },
-                enabled = loginState !is LoginState.Loading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            ) {
-                Text("Mock Login (Development)")
+            if (BuildConfig.DEBUG) {
+                OutlinedButton(
+                    onClick = { viewModel.mockLogin() },
+                    enabled = loginState !is LoginState.Loading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text("Mock Login (Development)")
+                }
             }
             
             if (BuildConfig.GITHUB_CLIENT_ID.isBlank() || !BuildConfig.ENABLE_GITHUB_DEVICE_FLOW) {
