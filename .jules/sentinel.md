@@ -1,0 +1,4 @@
+## 2024-05-24 - [Backup Misconfiguration Exposing EncryptedSharedPreferences]
+**Vulnerability:** `EncryptedSharedPreferences` keys/files were being unintentionally backed up due to `android:allowBackup="true"` and missing exclusions in `backup_rules.xml` and `data_extraction_rules.xml`.
+**Learning:** Even though `EncryptedSharedPreferences` is encrypted, backing up the file without the corresponding Android Keystore keys (which are NOT backed up) leads to a `SecurityException` upon app restore, rendering the app unusable. Also, `EncryptedSharedPreferences` appends `.xml` to the provided file name which must be exactly matched in backup exclusions.
+**Prevention:** Always set `android:allowBackup="false"` to prevent adb backup from extracting data. Furthermore, explicitly exclude the `EncryptedSharedPreferences` file (with `.xml` appended) in `backup_rules.xml` and `data_extraction_rules.xml` to prevent cloud backups. Write tests to enforce these configurations.
