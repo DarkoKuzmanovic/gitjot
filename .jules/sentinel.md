@@ -1,0 +1,4 @@
+## 2024-05-24 - Prevent Keystore-Backed Token Extraction via Backup
+**Vulnerability:** `android:allowBackup="true"` was enabled, which allows extraction of authentication tokens via ADB or cloud backups. Additionally, the EncryptedSharedPreferences file (`secure_auth_prefs.xml`) was not excluded in backup rules, which would cause a fatal `SecurityException` upon app restore because the Keystore keys are not backed up.
+**Learning:** EncryptedSharedPreferences creates a file with a `.xml` extension which must be explicitly excluded in backup rules. `allowBackup` must be explicitly set to `false` for security-sensitive applications.
+**Prevention:** Always verify AndroidManifest `allowBackup` is disabled and securely exclude keystore-backed shared preferences in `backup_rules.xml` and `data_extraction_rules.xml`.
