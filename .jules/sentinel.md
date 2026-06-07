@@ -1,0 +1,4 @@
+## 2024-03-24 - Prevent Token Extraction via Android Backup
+**Vulnerability:** The app had `android:allowBackup="true"` enabled in AndroidManifest.xml and outdated paths in `backup_rules.xml` and `data_extraction_rules.xml`. This could allow attackers to extract authentication tokens via ADB or cloud backups.
+**Learning:** `EncryptedSharedPreferences` files must explicitly be excluded in backup configurations since the storage uses the filename combined with `.xml` (e.g. `secure_auth_prefs.xml`). Enabling full backup without proper exclusions is a significant risk for auth tokens.
+**Prevention:** Ensure `android:allowBackup="false"` is set in AndroidManifest.xml, and any sensitive preferences files (like those from `EncryptedSharedPreferences`) are accurately named and excluded in both `backup_rules.xml` and `data_extraction_rules.xml`. Verify with unit tests like `SecurityConfigurationTest.kt`.
