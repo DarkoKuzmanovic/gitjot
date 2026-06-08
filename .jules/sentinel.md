@@ -1,0 +1,4 @@
+## 2024-05-15 - EncryptedSharedPreferences Android Backup Crash
+**Vulnerability:** If EncryptedSharedPreferences files are included in Android backups, restoring them on a new device will cause a fatal `SecurityException` crash.
+**Learning:** This occurs because the MasterKey in the Android Keystore (used to decrypt the preferences) is hardware-backed and NOT transferred during a backup/restore operation. When the app tries to read the restored file, it fails to find the corresponding Keystore key to decrypt it. Additionally, `EncryptedSharedPreferences` appends `.xml` to the provided `PREFS_NAME` when creating the actual file.
+**Prevention:** Always set `android:allowBackup="false"` for security-sensitive apps, or explicitly exclude the `.xml` file used by `EncryptedSharedPreferences` in `backup_rules.xml` and `data_extraction_rules.xml` using the full filename (e.g., `secure_auth_prefs.xml`).
