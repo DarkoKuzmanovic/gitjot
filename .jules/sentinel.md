@@ -1,0 +1,5 @@
+## 2026-06-14 - Android Backup Exclusion Mismatch
+
+**Vulnerability:** Android backups are enabled (`android:allowBackup="true"`) in `AndroidManifest.xml`, but the exclusion files (`backup_rules.xml` and `data_extraction_rules.xml`) are using the wrong path for EncryptedSharedPreferences (`path="auth_prefs.xml"` instead of `path="secure_auth_prefs.xml"`). This exposes the secure authentication preferences to extraction via ADB or cloud backups. Furthermore, `android:allowBackup` should be `false` for higher security.
+**Learning:** EncryptedSharedPreferences automatically appends `.xml` to the provided filename. The exclusion paths must match the actual file name created on the disk. For applications storing authentication tokens, `android:allowBackup` must be explicitly set to `false`.
+**Prevention:** Add a security unit test to verify that `android:allowBackup="false"` is set in the manifest and that `backup_rules.xml` and `data_extraction_rules.xml` contain the correct path for `EncryptedSharedPreferences`.
