@@ -1,0 +1,4 @@
+## 2024-06-24 - Android Backup Vulnerability with EncryptedSharedPreferences
+**Vulnerability:** Android's allowBackup was set to true by default, and the EncryptedSharedPreferences backup exclusion rule referenced the wrong filename (`auth_prefs.xml` instead of `secure_auth_prefs.xml`).
+**Learning:** EncryptedSharedPreferences appends ".xml" to the provided PREFS_NAME. If a backup is taken and restored onto a different device, the app will crash with a SecurityException because the Android Keystore keys used to encrypt the preferences cannot be backed up and restored. Additionally, allowing backup of encrypted preferences is risky.
+**Prevention:** Always set `android:allowBackup="false"` in `AndroidManifest.xml` for apps handling sensitive credentials. Ensure the correct PREFS_NAME + ".xml" is excluded in both `backup_rules.xml` and `data_extraction_rules.xml`. Added `SecurityConfigurationTest` to enforce this.
