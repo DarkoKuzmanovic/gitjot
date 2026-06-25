@@ -1,0 +1,5 @@
+
+## 2025-02-14 - Android EncryptedSharedPreferences Backup Extraction
+**Vulnerability:** Android cloud backups were enabled (`android:allowBackup="true"`) and `secure_auth_prefs.xml` wasn't correctly excluded in `backup_rules.xml`. This could allow extracting authentication tokens from device backups. In `TokenManager`, the file is `secure_auth_prefs`, which Android translates to `secure_auth_prefs.xml`, but the backup exclusion was pointing to the old DataStore file `auth_prefs.xml`. Also restoring `EncryptedSharedPreferences` on a new device will result in a fatal `SecurityException` due to missing Keystore keys.
+**Learning:** `EncryptedSharedPreferences` requires explicit exclusion from Android auto-backup both for security (tokens shouldn't be backed up) and stability (app crashes when trying to decrypt restored preferences with missing keys).
+**Prevention:** `android:allowBackup` must be explicitly disabled (`false`) and explicit `fullBackupContent`/`dataExtractionRules` exclusions are needed. Create unit tests (e.g., `SecurityConfigurationTest.kt`) to enforce that the correct preference name is excluded.
